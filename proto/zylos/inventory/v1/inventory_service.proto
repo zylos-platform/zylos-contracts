@@ -1,0 +1,275 @@
+// Inventory bounded context — service contract.
+
+syntax = "proto3";
+
+package zylos.inventory.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "InventoryServiceProto";
+option java_package = "app.zylos.contracts.proto.inventory.v1";
+
+// ============================================================================
+// Service
+// ============================================================================
+
+service InventoryService {
+  // Places an all-or-nothing hold across every requested line.
+  //
+  // Idempotent on reservation_id: a replay returns ALREADY_RESERVED with the
+  // existing reservation state and does not decrement stock a second time.
+  rpc Reserve(ReserveRequest) returns (ReserveResponse);
+
+  // Converts a HELD reservation into a committed allocation against an order.
+  //
+  // Conditional on status == HELD. If the hold expired first, returns EXPIRED
+  // rather than an error — the saga must be able to distinguish "re-reserve or
+  // fail the order" from "retry me".
+  rpc CommitReservation(CommitReservationRequest) returns (CommitReservationResponse);
+
+  // Releases a HELD reservation. This is the checkout saga's compensating action.
+  //
+  // Safe to call on unknown, already-released or expired reservations: returns the
+  // terminal state rather than an error, so compensation is reliable under retry.
+  rpc ReleaseReservation(ReleaseReservationRequest) returns (ReleaseReservationResponse);
+
+  // Extends the TTL of a HELD reservation.
+  //
+  // Called by the saga when entering a long payment step (3-D Secure, issuer
+  // latency). Without this, TTL must be sized for the pathological case.
+  rpc ExtendReservation(ExtendReservationRequest) returns (ExtendReservationResponse);
+
+  // Batched, advisory availability read.
+  //
+  // NOT authoritative. Overselling is prevented by Reserve, not by this call.
+  // Shaped to match the batched re-validation Cart already performs.
+  rpc GetAvailability(GetAvailabilityRequest) returns (GetAvailabilityResponse);
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+// Result of an operation. Distinct from ReservationStatus, which is the state of
+// the aggregate after the operation.
+enum ReservationOutcome {
+  RESERVATION_OUTCOME_UNSPECIFIED = 0;
+
+  RESERVATION_OUTCOME_RESERVED = 1;
+  RESERVATION_OUTCOME_ALREADY_RESERVED = 2;
+  RESERVATION_OUTCOME_INSUFFICIENT_STOCK = 3;
+
+  // Reserved for a future opt-in partial-fulfilment policy. NOT emitted under
+  // current all-or-nothing semantics. Present so enabling it later is an
+  // additive change rather than a contract break.
+  RESERVATION_OUTCOME_PARTIALLY_UNAVAILABLE = 4;
+
+  RESERVATION_OUTCOME_COMMITTED = 5;
+  RESERVATION_OUTCOME_ALREADY_COMMITTED = 6;
+  RESERVATION_OUTCOME_RELEASED = 7;
+  RESERVATION_OUTCOME_ALREADY_RELEASED = 8;
+  RESERVATION_OUTCOME_EXTENDED = 9;
+
+  // The hold's TTL elapsed before the operation. Terminal for the saga: it must
+  // re-reserve or fail the order. Never retry the same call on this outcome.
+  RESERVATION_OUTCOME_EXPIRED = 10;
+
+  RESERVATION_OUTCOME_NOT_FOUND = 11;
+
+  // The reservation is in a terminal state incompatible with the request, e.g.
+  // committing something already released.
+  RESERVATION_OUTCOME_CONFLICT = 12;
+}
+
+// State of the reservation aggregate. COMMITTED, RELEASED and EXPIRED are terminal.
+enum ReservationStatus {
+  RESERVATION_STATUS_UNSPECIFIED = 0;
+  RESERVATION_STATUS_HELD = 1;
+  RESERVATION_STATUS_COMMITTED = 2;
+  RESERVATION_STATUS_RELEASED = 3;
+  RESERVATION_STATUS_EXPIRED = 4;
+}
+
+enum ReservationOwnerType {
+  RESERVATION_OWNER_TYPE_UNSPECIFIED = 0;
+  RESERVATION_OWNER_TYPE_CHECKOUT = 1;
+  RESERVATION_OWNER_TYPE_ORDER = 2;
+  RESERVATION_OWNER_TYPE_ADMIN = 3;
+}
+
+// Three-valued by design.
+enum AvailabilityState {
+  AVAILABILITY_STATE_UNSPECIFIED = 0;
+  AVAILABILITY_STATE_AVAILABLE = 1;
+  AVAILABILITY_STATE_UNAVAILABLE = 2;
+
+  // We could not determine availability. Callers MUST NOT render this as
+  // out-of-stock.
+  AVAILABILITY_STATE_UNKNOWN = 3;
+
+  // Sellable beyond on-hand under the SKU's configured oversell allowance.
+  AVAILABILITY_STATE_BACKORDERABLE = 4;
+}
+
+// ============================================================================
+// Shared messages
+// ============================================================================
+
+message ReservationOwner {
+  ReservationOwnerType type = 1;
+  string id = 2;
+}
+
+message ReservationLine {
+  string sku = 1;
+  uint32 quantity = 2;
+
+  // Optional. Empty delegates the choice to the SourcingPolicy. Set only when the
+  // caller must pin a specific location.
+  string location_id = 3;
+}
+
+// A line as actually sourced. May expand one requested line into several when the
+// sourcing policy splits across locations.
+message AllocatedLine {
+  string sku = 1;
+  string location_id = 2;
+  uint32 quantity = 3;
+}
+
+// Why a line could not be held, and by how much it fell short.
+message UnavailableLine {
+  string sku = 1;
+  uint32 requested = 2;
+  uint32 available = 3;
+}
+
+message Reservation {
+  string reservation_id = 1;
+  ReservationOwner owner = 2;
+  ReservationStatus status = 3;
+  repeated AllocatedLine lines = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  google.protobuf.Timestamp created_at = 6;
+  uint64 version = 7;
+}
+
+// ============================================================================
+// Reserve
+// ============================================================================
+
+message ReserveRequest {
+  // Caller-supplied UUIDv7. This is the idempotency key.
+  string reservation_id = 1;
+
+  ReservationOwner owner = 2;
+
+  // All-or-nothing across every line. Partial holds are worse than none: they
+  // consume inventory that cannot be used and need compensating for on the hot path.
+  repeated ReservationLine lines = 3;
+
+  // Optional. Server applies its configured default when unset.
+  //
+  // Server enforces a floor of 2x the checkout saga timeout regardless of what is
+  // requested here — a TTL shorter than the saga's worst case is an oversell bug,
+  // not a caller preference.
+  google.protobuf.Duration ttl = 4;
+
+  // Optional. Used by the sourcing policy to prefer locations that can serve it.
+  string destination_region = 5;
+}
+
+message ReserveResponse {
+  string reservation_id = 1;
+  ReservationOutcome outcome = 2;
+
+  // Present on RESERVED and ALREADY_RESERVED.
+  Reservation reservation = 3;
+
+  // Present on INSUFFICIENT_STOCK: every line that could not be satisfied, so the
+  // caller can render a useful message without a follow-up availability call.
+  repeated UnavailableLine unavailable = 4;
+}
+
+// ============================================================================
+// Commit
+// ============================================================================
+
+message CommitReservationRequest {
+  string reservation_id = 1;
+
+  // The order this allocation is committed against. Recorded on the ledger entry.
+  string order_id = 2;
+}
+
+message CommitReservationResponse {
+  string reservation_id = 1;
+  ReservationOutcome outcome = 2;
+  Reservation reservation = 3;
+}
+
+// ============================================================================
+// Release
+// ============================================================================
+
+message ReleaseReservationRequest {
+  string reservation_id = 1;
+
+  // Optional free-text reason, recorded on the ledger entry for audit.
+  string reason = 2;
+}
+
+message ReleaseReservationResponse {
+  string reservation_id = 1;
+  ReservationOutcome outcome = 2;
+  Reservation reservation = 3;
+}
+
+// ============================================================================
+// Extend
+// ============================================================================
+
+message ExtendReservationRequest {
+  string reservation_id = 1;
+
+  // Additional time from now. Server clamps to its configured maximum.
+  google.protobuf.Duration extend_by = 2;
+}
+
+message ExtendReservationResponse {
+  string reservation_id = 1;
+  ReservationOutcome outcome = 2;
+  Reservation reservation = 3;
+}
+
+// ============================================================================
+// Availability
+// ============================================================================
+
+message GetAvailabilityRequest {
+  repeated string skus = 1;
+
+  // Optional. Restricts the aggregation to locations able to serve this region.
+  string destination_region = 2;
+}
+
+message GetAvailabilityResponse {
+  repeated SkuAvailability items = 1;
+}
+
+message SkuAvailability {
+  string sku = 1;
+  AvailabilityState state = 2;
+
+  // Network-wide available-to-sell. Meaningful only when quantity_known is true.
+  uint32 available_to_sell = 3;
+
+  // False when state is UNKNOWN, or when the SKU is sellable but we deliberately
+  // do not disclose an exact count.
+  bool quantity_known = 4;
+
+  // Snapshot time. This read is advisory and may be stale by seconds.
+  google.protobuf.Timestamp as_of = 5;
+}

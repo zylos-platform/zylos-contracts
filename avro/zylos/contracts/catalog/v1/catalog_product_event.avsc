@@ -1,7 +1,7 @@
 {
     "type": "record",
     "name": "CatalogProductEvent",
-    "namespace": "app.zylos.contracts.catalog.v1",
+    "namespace": "app.zylos.contracts.avro.catalog.v1",
     "doc": "Envelope for every catalog product event. eventType discriminates the cause; payload is the full ECST product snapshot. One schema per topic (TopicNameStrategy), enabling a single subject 'catalog.product.events.v1-value'.",
     "fields": [
         {
@@ -50,11 +50,11 @@
         },
         {
             "name": "producer",
-            "type": "app.zylos.contracts.common.v1.Producer"
+            "type": "app.zylos.contracts.avro.common.v1.Producer"
         },
         {
             "name": "payload",
-            "type": "app.zylos.contracts.catalog.v1.ProductState"
+            "type": "app.zylos.contracts.avro.catalog.v1.ProductState"
         }
     ]
 }

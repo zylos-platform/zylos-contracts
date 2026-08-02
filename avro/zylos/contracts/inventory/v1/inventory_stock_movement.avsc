@@ -1,0 +1,60 @@
+{
+  "type": "record",
+  "name": "StockMovement",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "A single entry from the append-only stock ledger. The ledger is the source of truth; stock counters are a materialization of it.",
+  "fields": [
+    {
+      "name": "sku",
+      "type": "string"
+    },
+    {
+      "name": "locationId",
+      "type": "string"
+    },
+    {
+      "name": "reason",
+      "type": {
+        "type": "enum",
+        "name": "StockMovementReason",
+        "symbols": [
+          "RECEIPT",
+          "RESERVE",
+          "RELEASE",
+          "COMMIT",
+          "PICK",
+          "ADJUSTMENT",
+          "CYCLE_COUNT",
+          "QUARANTINE",
+          "RETURN",
+          "SELLER_FEED",
+          "RECONCILIATION"
+        ]
+      }
+    },
+    {
+      "name": "quantityDelta",
+      "type": "int",
+      "doc": "Signed. Negative for outbound movements."
+    },
+    {
+      "name": "resultingOnHand",
+      "type": "int",
+      "doc": "Balance after this movement, for reconciliation without replaying the whole ledger."
+    },
+    {
+      "name": "actor",
+      "type": "string",
+      "doc": "Who or what caused this: service name, seller ID, or operator subject."
+    },
+    {
+      "name": "referenceId",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "Reservation, order, purchase order or feed batch this movement belongs to."
+    }
+  ]
+}

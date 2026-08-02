@@ -1,0 +1,45 @@
+{
+  "type": "record",
+  "name": "SellerStockFeed",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "Seller-published stock level. SNAPSHOT SEMANTICS, NOT DELTA. Sets onHand absolutely and never touches reserved or allocated. Feeds arrive out of order; feedSequence provides last-writer-wins per (sellerId, sku, locationId).",
+  "fields": [
+    {
+      "name": "sellerId",
+      "type": "string"
+    },
+    {
+      "name": "sku",
+      "type": "string"
+    },
+    {
+      "name": "locationId",
+      "type": "string"
+    },
+    {
+      "name": "onHand",
+      "type": "int",
+      "doc": "Absolute value. Applying this as a delta corrupts counters permanently."
+    },
+    {
+      "name": "feedSequence",
+      "type": "long",
+      "doc": "Monotonic per (sellerId, sku, locationId). Lower or equal sequences are discarded."
+    },
+    {
+      "name": "observedAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      }
+    },
+    {
+      "name": "batchId",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    }
+  ]
+}

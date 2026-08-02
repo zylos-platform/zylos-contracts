@@ -1,0 +1,20 @@
+{
+  "type": "record",
+  "name": "ReservationLine",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "One sourced line of a reservation. A single requested SKU may appear more than once when sourcing splits it across locations.",
+  "fields": [
+    {
+      "name": "sku",
+      "type": "string"
+    },
+    {
+      "name": "locationId",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "int"
+    }
+  ]
+}

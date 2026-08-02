@@ -1,7 +1,7 @@
 {
     "type": "record",
     "name": "ProductState",
-    "namespace": "app.zylos.contracts.catalog.v1",
+    "namespace": "app.zylos.contracts.avro.catalog.v1",
     "doc": "Full event-carried state-transfer snapshot of a product aggregate.",
     "fields": [
         {
@@ -32,7 +32,7 @@
             "name": "attributes",
             "type": {
                 "type": "array",
-                "items": "app.zylos.contracts.catalog.v1.AttributeEntry"
+                "items": "app.zylos.contracts.avro.catalog.v1.AttributeEntry"
             },
             "default": []
         },
@@ -55,7 +55,7 @@
             "name": "variants",
             "type": {
                 "type": "array",
-                "items": "app.zylos.contracts.catalog.v1.VariantState"
+                "items": "app.zylos.contracts.avro.catalog.v1.VariantState"
             },
             "default": []
         }

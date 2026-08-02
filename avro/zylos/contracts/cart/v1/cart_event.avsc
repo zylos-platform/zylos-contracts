@@ -1,7 +1,7 @@
 {
   "type": "record",
   "name": "CartEvent",
-  "namespace": "app.zylos.contracts.cart.v1",
+  "namespace": "app.zylos.contracts.avro.cart.v1",
   "doc": "Envelope for every cart event. eventType discriminates the cause; payload is the full ECST cart snapshot. One schema per topic (TopicNameStrategy), registered against two subjects: 'cart.cart.events.v1-value' (retained funnel log) and 'cart.cart.snapshot.v1-value' (compacted latest-state). eventType is one of: CartLineAdded, CartLineQuantityChanged, CartLineRemoved, CartCleared, CartMerged, CartConverted, CartExpired.",
   "fields": [
     {
@@ -50,11 +50,11 @@
     },
     {
       "name": "producer",
-      "type": "app.zylos.contracts.common.v1.Producer"
+      "type": "app.zylos.contracts.avro.common.v1.Producer"
     },
     {
       "name": "payload",
-      "type": "app.zylos.contracts.cart.v1.CartState"
+      "type": "app.zylos.contracts.avro.cart.v1.CartState"
     }
   ]
 }
