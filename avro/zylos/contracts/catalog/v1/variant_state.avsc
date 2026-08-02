@@ -1,7 +1,7 @@
 {
     "type": "record",
     "name": "VariantState",
-    "namespace": "app.zylos.contracts.catalog.v1",
+    "namespace": "app.zylos.contracts.avro.catalog.v1",
     "doc": "Variant slice of the product state snapshot.",
     "fields": [
         {
@@ -14,13 +14,13 @@
         },
         {
             "name": "listPrice",
-            "type": "app.zylos.contracts.common.v1.Money"
+            "type": "app.zylos.contracts.avro.common.v1.Money"
         },
         {
             "name": "attributes",
             "type": {
                 "type": "array",
-                "items": "app.zylos.contracts.catalog.v1.AttributeEntry"
+                "items": "app.zylos.contracts.avro.catalog.v1.AttributeEntry"
             },
             "default": []
         },
