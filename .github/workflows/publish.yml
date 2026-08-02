@@ -24,7 +24,7 @@ jobs:
         with:
           java-version: "25"
           distribution: "temurin"
-          server-id: github
+          server-id: github-zylos-contracts
           cache: maven
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
