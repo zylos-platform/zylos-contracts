@@ -2,9 +2,11 @@ version: v2
 clean: true
 managed:
   enabled: true
+
+  disable:
+    - file_option: java_package
+
   override:
-    - file_option: java_package_prefix
-      value: app.zylos.contracts
     - file_option: java_multiple_files
       value: true
     - file_option: java_string_check_utf8
@@ -12,10 +14,10 @@ managed:
 
 # Generation plugins.
 plugins:
-  - remote: buf.build/protocolbuffers/java:v34.1
-    out: proto-artifact/target/generated-sources/buf
-  - remote: buf.build/grpc/java
-    out: proto-artifact/target/generated-sources/buf
+  - remote: buf.build/protocolbuffers/java:v35.1
+    out: zylos-contracts-proto/target/generated-sources/buf
+  - remote: buf.build/grpc/java:v1.80.0
+    out: zylos-contracts-proto/target/generated-sources/buf
 
 inputs:
   - directory: proto

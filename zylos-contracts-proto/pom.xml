@@ -48,7 +48,7 @@
             </goals>
             <configuration>
               <executable>buf</executable>
-              <workingDirectory>${project.basedir}</workingDirectory>
+              <workingDirectory>${project.basedir}/..</workingDirectory>
               <arguments>
                 <argument>lint</argument>
               </arguments>
@@ -62,11 +62,9 @@
             </goals>
             <configuration>
               <executable>buf</executable>
-              <workingDirectory>${project.basedir}</workingDirectory>
+              <workingDirectory>${project.basedir}/..</workingDirectory>
               <arguments>
                 <argument>generate</argument>
-                <argument>--output</argument>
-                <argument>${buf.generated.dir}</argument>
               </arguments>
             </configuration>
           </execution>
@@ -114,12 +112,5 @@
         </configuration>
       </plugin>
     </plugins>
-
-    <resources>
-      <resource>
-        <directory>${project.basedir}/proto</directory>
-        <targetPath>proto</targetPath>
-      </resource>
-    </resources>
   </build>
 </project>

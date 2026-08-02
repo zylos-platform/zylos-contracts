@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package zylos.cart.v1;
 
+option java_package = "app.zylos.contracts.proto.cart.v1";
+
 import "google/protobuf/timestamp.proto";
 import "zylos/common/v1/money.proto";
 

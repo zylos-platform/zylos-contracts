@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package zylos.common.v1;
 
+option java_package = "app.zylos.contracts.proto.common.v1";
+
 // Money is an exact monetary amount in integer minor units.
 message Money {
   // ISO 4217 currency code, e.g. "USD".
