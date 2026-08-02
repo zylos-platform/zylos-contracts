@@ -1,7 +1,7 @@
 {
   "type": "record",
   "name": "CartState",
-  "namespace": "app.zylos.contracts.cart.v1",
+  "namespace": "app.zylos.contracts.avro.cart.v1",
   "doc": "Full event-carried state-transfer (ECST) snapshot of a Cart aggregate, emitted on every state change. Consumers apply last-writer-wins using 'version'. The cart is a durable statement of intent, not a pricing or inventory authority: line prices are advisory and re-quoted at Checkout.",
   "fields": [
     {
@@ -10,7 +10,7 @@
     },
     {
       "name": "owner",
-      "type": "app.zylos.contracts.cart.v1.CartOwner"
+      "type": "app.zylos.contracts.avro.cart.v1.CartOwner"
     },
     {
       "name": "status",
@@ -30,7 +30,7 @@
       "name": "lines",
       "type": {
         "type": "array",
-        "items": "app.zylos.contracts.cart.v1.CartLine"
+        "items": "app.zylos.contracts.avro.cart.v1.CartLine"
       },
       "default": []
     },

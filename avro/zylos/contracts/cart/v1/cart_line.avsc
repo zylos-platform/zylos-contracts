@@ -1,7 +1,7 @@
 {
   "type": "record",
   "name": "CartLine",
-  "namespace": "app.zylos.contracts.cart.v1",
+  "namespace": "app.zylos.contracts.avro.cart.v1",
   "doc": "One line in a cart, identified by SKU. Price fields are an ADVISORY snapshot captured from Catalog at add/refresh time; they are non-authoritative by contract and are re-quoted at Checkout. Under degraded-accept (Catalog unavailable) unitPrice/sellerId/catalogVersion may be null and lineOrigin is VALIDATION_PENDING.",
   "fields": [
     {
@@ -18,7 +18,7 @@
       "name": "unitPrice",
       "type": [
         "null",
-        "app.zylos.contracts.common.v1.Money"
+        "app.zylos.contracts.avro.common.v1.Money"
       ],
       "default": null,
       "doc": "Advisory unit-price snapshot. Null when captured under degraded-accept."
