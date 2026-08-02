@@ -5,6 +5,8 @@ package zylos.catalog.v1;
 import "google/protobuf/timestamp.proto";
 import "zylos/common/v1/money.proto";
 
+option java_package = "app.zylos.contracts.proto.catalog.v1";
+
 // ProductService is the synchronous read/write surface for the Catalog
 // bounded context. Reads are served from the CQRS read model; writes mutate the
 // MongoDB write model and emit events via the transactional outbox.

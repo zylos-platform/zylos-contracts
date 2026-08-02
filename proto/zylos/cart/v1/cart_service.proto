@@ -5,6 +5,8 @@ package zylos.cart.v1;
 import "google/protobuf/timestamp.proto";
 import "zylos/common/v1/money.proto";
 
+option java_package = "app.zylos.contracts.proto.cart.v1";
+
 // CartService is the synchronous, internal (east-west) surface for the Cart
 // bounded context. It is consumed by trusted callers over gRPC inside the mesh
 // — principally the Checkout saga, which reads the cart and drives it to the

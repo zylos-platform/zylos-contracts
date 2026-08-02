@@ -11,11 +11,11 @@
   </parent>
 
   <artifactId>zylos-contracts-proto</artifactId>
+  <packaging>jar</packaging>
   <description>Generated Protobuf messages and gRPC stubs for Zylos service contracts</description>
 
   <properties>
-    <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
-    <exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
+    <buf.generated.dir>${project.build.directory}/generated-sources/buf</buf.generated.dir>
   </properties>
 
   <dependencies>
@@ -39,8 +39,21 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>${exec-maven-plugin.version}</version>
         <executions>
+          <execution>
+            <id>buf-lint</id>
+            <phase>validate</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>buf</executable>
+              <workingDirectory>${project.basedir}/..</workingDirectory>
+              <arguments>
+                <argument>lint</argument>
+              </arguments>
+            </configuration>
+          </execution>
           <execution>
             <id>buf-generate</id>
             <phase>generate-sources</phase>
@@ -61,7 +74,6 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
-        <version>${build-helper-maven-plugin.version}</version>
         <executions>
           <execution>
             <id>add-buf-sources</id>
@@ -71,11 +83,33 @@
             </goals>
             <configuration>
               <sources>
-                <source>${project.basedir}/target/generated-sources/buf</source>
+                <source>${buf.generated.dir}</source>
               </sources>
             </configuration>
           </execution>
         </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:none</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Implementation-Version>${project.version}</Implementation-Version>
+            </manifestEntries>
+          </archive>
+        </configuration>
       </plugin>
     </plugins>
   </build>
