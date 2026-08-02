@@ -1,0 +1,32 @@
+{
+  "type": "record",
+  "name": "StockState",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "ECST full current state for one (sku, location). Published to the compacted snapshot topic keyed by SKU.",
+  "fields": [
+    {
+      "name": "sku",
+      "type": "string"
+    },
+    {
+      "name": "locationId",
+      "type": "string"
+    },
+    {
+      "name": "quantities",
+      "type": "StockQuantities"
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "Monotonic per (sku, location). Consumers use this for last-writer-wins ordering."
+    },
+    {
+      "name": "updatedAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      }
+    }
+  ]
+}

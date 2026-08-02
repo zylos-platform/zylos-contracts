@@ -1,0 +1,79 @@
+{
+  "type": "record",
+  "name": "ReservationState",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "ECST full current state of a reservation aggregate.",
+  "fields": [
+    {
+      "name": "reservationId",
+      "type": {
+        "type": "string",
+        "logicalType": "uuid"
+      }
+    },
+    {
+      "name": "ownerType",
+      "type": {
+        "type": "enum",
+        "name": "ReservationOwnerType",
+        "symbols": [
+          "CHECKOUT",
+          "ORDER",
+          "ADMIN"
+        ]
+      }
+    },
+    {
+      "name": "ownerId",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "ReservationStatus",
+        "symbols": [
+          "HELD",
+          "COMMITTED",
+          "RELEASED",
+          "EXPIRED"
+        ],
+        "doc": "COMMITTED, RELEASED and EXPIRED are terminal."
+      }
+    },
+    {
+      "name": "lines",
+      "type": {
+        "type": "array",
+        "items": "ReservationLine"
+      }
+    },
+    {
+      "name": "expiresAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      }
+    },
+    {
+      "name": "createdAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      }
+    },
+    {
+      "name": "version",
+      "type": "long"
+    },
+    {
+      "name": "orderId",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "Set on commit."
+    }
+  ]
+}

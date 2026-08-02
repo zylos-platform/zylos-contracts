@@ -1,0 +1,86 @@
+{
+  "type": "record",
+  "name": "InventoryEvent",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "Platform event envelope for the Inventory context. Published via the transactional outbox and Debezium PostgreSQL CDC.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": {
+        "type": "string",
+        "logicalType": "uuid"
+      },
+      "doc": "UUIDv7."
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "InventoryEventType",
+        "symbols": [
+          "StockReserved",
+          "StockReservationCommitted",
+          "StockReservationReleased",
+          "StockReservationExpired",
+          "StockReceived",
+          "StockAdjusted",
+          "StockQuarantined",
+          "StockDepleted",
+          "StockReplenished",
+          "StockOversold",
+          "StockReconciled"
+        ]
+      }
+    },
+    {
+      "name": "eventVersion",
+      "type": "int",
+      "default": 1
+    },
+    {
+      "name": "aggregateId",
+      "type": "string",
+      "doc": "SKU for stock events, reservationId for reservation events."
+    },
+    {
+      "name": "aggregateType",
+      "type": "string"
+    },
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      }
+    },
+    {
+      "name": "correlationId",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "causationId",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "producer",
+      "type": "string"
+    },
+    {
+      "name": "payload",
+      "type": [
+        "StockState",
+        "ReservationState",
+        "StockMovement"
+      ],
+      "doc": "Union rather than nullable fields. Adding a branch is BACKWARD-compatible (a new reader still decodes old data), which is the registry policy. Note it is NOT forward-compatible: consumers pinned to an older schema will fail on a new branch, so deploy consumers before producers when adding one."
+    }
+  ]
+}

@@ -41,6 +41,14 @@
                 <import>${project.basedir}/../avro/zylos/contracts/catalog/v1/attribute_entry.avsc</import>
                 <import>${project.basedir}/../avro/zylos/contracts/catalog/v1/variant_state.avsc</import>
                 <import>${project.basedir}/../avro/zylos/contracts/catalog/v1/product_state.avsc</import>
+
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_stock_quantities.avsc</import>
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_reservation_line.avsc</import>
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_stock_movement.avsc</import>
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_stock_state.avsc</import>
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_reservation_state.avsc</import>
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_event.avsc</import>
+                <import>${project.basedir}/../avro/zylos/contracts/inventory/v1/inventory_seller_stock_feed.avsc</import>
               </imports>
             </configuration>
           </execution>

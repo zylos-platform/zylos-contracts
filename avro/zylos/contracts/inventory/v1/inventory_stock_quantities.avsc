@@ -1,0 +1,51 @@
+{
+  "type": "record",
+  "name": "StockQuantities",
+  "namespace": "app.zylos.contracts.avro.inventory.v1",
+  "doc": "Quantity decomposition for one (sku, location). A single 'quantity' number cannot express the states a unit passes through.",
+  "fields": [
+    {
+      "name": "onHand",
+      "type": "int",
+      "doc": "Physically present and counted at the location."
+    },
+    {
+      "name": "reserved",
+      "type": "int",
+      "doc": "Held against open, unexpired reservations."
+    },
+    {
+      "name": "allocated",
+      "type": "int",
+      "doc": "Committed to a confirmed order, awaiting pick."
+    },
+    {
+      "name": "quarantined",
+      "type": "int",
+      "doc": "On hand but not sellable: damaged, inspection, recall."
+    },
+    {
+      "name": "inbound",
+      "type": "int",
+      "default": 0,
+      "doc": "Expected from a purchase order, not yet received. Never counted as sellable."
+    },
+    {
+      "name": "safetyStock",
+      "type": "int",
+      "default": 0,
+      "doc": "Deliberately withheld buffer absorbing count drift."
+    },
+    {
+      "name": "oversellAllowance",
+      "type": "int",
+      "default": 0,
+      "doc": "Controlled backorder headroom."
+    },
+    {
+      "name": "availableToSell",
+      "type": "int",
+      "doc": "DERIVED: onHand - reserved - allocated - quarantined - safetyStock + oversellAllowance. MAY BE NEGATIVE. A negative value means oversold and needs merchandising intervention; consumers must not clamp it to zero."
+    }
+  ]
+}
